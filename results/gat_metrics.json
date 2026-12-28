@@ -1,0 +1,12 @@
+{
+    "model": "GAT",
+    "dataset": "Deezer Europe",
+    "seed": 42,
+    "epochs": 30,
+    "attention_heads": 2,
+    "roc_auc": 0.8620249140880989,
+    "average_precision": 0.8503794117346081,
+    "test_positive_edges": 9275,
+    "test_negative_edges": 9275,
+    "final_training_loss": 0.5109522342681885
+}

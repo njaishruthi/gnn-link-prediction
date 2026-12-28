@@ -1,0 +1,11 @@
+{
+    "model": "GraphSAGE",
+    "dataset": "Deezer Europe",
+    "seed": 42,
+    "epochs": 30,
+    "roc_auc": 0.8614710093649421,
+    "average_precision": 0.853097629950195,
+    "test_positive_edges": 9275,
+    "test_negative_edges": 9275,
+    "final_training_loss": 0.5022027492523193
+}

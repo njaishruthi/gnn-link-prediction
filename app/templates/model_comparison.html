@@ -1,0 +1,485 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GNN Model Benchmark | Deezer Europe</title>
+
+<style>
+:root {
+    --bg: #080e1c;
+    --panel: #121e32;
+    --panel2: #0c1628;
+    --border: #263650;
+    --text: #edf4ff;
+    --muted: #91a2bb;
+    --cyan: #42c8f5;
+    --green: #43dfa0;
+    --blue: #559bff;
+    --purple: #b28aff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background:
+        radial-gradient(circle at 10% 0%, #142844 0, transparent 30%),
+        radial-gradient(circle at 90% 10%, #1a1a3a 0, transparent 28%),
+        var(--bg);
+    color: var(--text);
+    padding: 35px 5%;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1350px;
+    margin: auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 38px;
+}
+
+.brand {
+    color: var(--cyan);
+    font-weight: 750;
+    letter-spacing: 2px;
+    font-size: 13px;
+}
+
+nav {
+    display: flex;
+    gap: 10px;
+}
+
+nav a, .back {
+    text-decoration: none;
+    color: var(--text);
+    background: #1a2940;
+    border: 1px solid var(--border);
+    padding: 11px 17px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+nav a:hover, .back:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+}
+
+.eyebrow {
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+h1 {
+    font-size: clamp(30px, 4vw, 45px);
+    background: linear-gradient(90deg, #fff, var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 32px;
+}
+
+.section {
+    background: linear-gradient(145deg, #15233a, #101a2c);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 23px;
+}
+
+.section h2 {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.description {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 23px;
+}
+
+.stat {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 22px;
+}
+
+.stat strong {
+    display: block;
+    color: var(--cyan);
+    font-size: 25px;
+    margin-bottom: 7px;
+}
+
+.stat span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.model-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.model-card {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 20px;
+}
+
+.model-card.gcn {
+    border-top: 3px solid var(--green);
+}
+
+.model-card.sage {
+    border-top: 3px solid var(--blue);
+}
+
+.model-card.gat {
+    border-top: 3px solid var(--purple);
+}
+
+.model-name {
+    font-size: 17px;
+    margin-bottom: 18px;
+}
+
+.gcn .model-name { color: var(--green); }
+.sage .model-name { color: var(--blue); }
+.gat .model-name { color: var(--purple); }
+
+.metric-label {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 15px;
+}
+
+.metric-value {
+    font-size: 25px;
+    font-weight: 750;
+    margin-top: 5px;
+}
+
+.gcn .metric-value { color: var(--green); }
+.sage .metric-value { color: var(--blue); }
+.gat .metric-value { color: var(--purple); }
+
+.bar {
+    height: 7px;
+    border-radius: 20px;
+    background: #27364c;
+    overflow: hidden;
+    margin-top: 9px;
+}
+
+.fill {
+    height: 100%;
+    border-radius: 20px;
+}
+
+.gcn .fill { background: var(--green); }
+.sage .fill { background: var(--blue); }
+.gat .fill { background: var(--purple); }
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 580px;
+    margin-top: 20px;
+}
+
+th, td {
+    padding: 16px 13px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+}
+
+th {
+    color: var(--cyan);
+    font-size: 12px;
+}
+
+td {
+    color: #dce7f5;
+    font-size: 14px;
+}
+
+.best {
+    color: var(--green);
+    font-size: 10px;
+    display: block;
+    margin-top: 5px;
+}
+
+.insight {
+    background: #102b2a;
+    border: 1px solid #245747;
+    border-left: 4px solid var(--green);
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+    color: #d0eee1;
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+.footer {
+    text-align: center;
+    padding: 25px 0;
+    color: #71829b;
+    font-size: 12px;
+}
+
+@media(max-width: 800px) {
+    .model-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 550px) {
+    body {
+        padding: 20px 14px;
+    }
+
+    .section {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <div class="brand">GNN INTELLIGENCE / MODEL BENCHMARK</div>
+    <nav>
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('graph') }}">Network Graph</a>
+    </nav>
+</header>
+
+<div class="eyebrow">MODEL EVALUATION ANALYTICS</div>
+<h1>GNN Model Benchmark</h1>
+
+<p class="subtitle">
+    Comparative performance analysis of Graph Neural Network
+    architectures for social network link prediction.
+</p>
+
+<div class="stats">
+    <div class="stat">
+        <strong>28,281</strong>
+        <span>DATASET NODES</span>
+    </div>
+
+    <div class="stat">
+        <strong>30</strong>
+        <span>TRAINING EPOCHS</span>
+    </div>
+
+    <div class="stat">
+        <strong>42</strong>
+        <span>RANDOM SEED</span>
+    </div>
+</div>
+
+<section class="section">
+    <h2>Dataset & Evaluation Configuration</h2>
+    <p class="description">
+        Dataset: Deezer Europe<br>
+        Training graph edges: 74,202<br>
+        Positive test edges: 9,275<br>
+        Negative test edges: 9,275<br>
+        Evaluation metrics: ROC-AUC and Average Precision
+    </p>
+</section>
+
+<section class="section">
+    <h2>Model Performance Overview</h2>
+    <p class="description">
+        Evaluation results for the three trained GNN architectures.
+    </p>
+
+    <div class="model-grid">
+
+        {% for model in ["GCN", "GraphSAGE", "GAT"] %}
+
+        {% set metrics = model_metrics.get(model, {}) %}
+
+        <div class="model-card
+            {% if model == 'GCN' %}gcn
+            {% elif model == 'GraphSAGE' %}sage
+            {% else %}gat{% endif %}">
+
+            <div class="model-name">{{ model }}</div>
+
+            <div class="metric-label">ROC-AUC</div>
+
+            <div class="metric-value">
+                {% if metrics.get('roc_auc') is not none %}
+                    {{ "%.4f"|format(metrics.get('roc_auc')|float) }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+
+            {% if metrics.get('roc_auc') is not none %}
+            <div class="bar">
+                <div class="fill"
+                     style="width:{{ (metrics.get('roc_auc')|float * 100)|round(2) }}%">
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="metric-label">AVERAGE PRECISION</div>
+
+            <div class="metric-value">
+                {% if metrics.get('average_precision') is not none %}
+                    {{ "%.4f"|format(metrics.get('average_precision')|float) }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+
+            {% if metrics.get('average_precision') is not none %}
+            <div class="bar">
+                <div class="fill"
+                     style="width:{{ (metrics.get('average_precision')|float * 100)|round(2) }}%">
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="metric-label">FINAL TRAINING LOSS</div>
+
+            <div class="metric-value">
+                {% if metrics.get('final_training_loss') is not none %}
+                    {{ "%.4f"|format(metrics.get('final_training_loss')|float) }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+</section>
+
+<section class="section">
+    <h2>Detailed Performance Comparison</h2>
+
+    <p class="description">
+        Numerical comparison of the evaluation metrics recorded
+        for each trained model.
+    </p>
+
+    <div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>MODEL</th>
+                <th>ROC-AUC</th>
+                <th>AVERAGE PRECISION</th>
+                <th>TRAINING LOSS</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% for model in ["GCN", "GraphSAGE", "GAT"] %}
+
+        {% set metrics = model_metrics.get(model, {}) %}
+
+        <tr>
+            <td>
+                <strong>{{ model }}</strong>
+                {% if model == "GCN" %}
+                    <span class="best">BEST IN THIS EXPERIMENT</span>
+                {% endif %}
+            </td>
+
+            <td>
+                {% if metrics.get('roc_auc') is not none %}
+                    {{ "%.4f"|format(metrics.get('roc_auc')|float) }}
+                {% else %}N/A{% endif %}
+            </td>
+
+            <td>
+                {% if metrics.get('average_precision') is not none %}
+                    {{ "%.4f"|format(metrics.get('average_precision')|float) }}
+                {% else %}N/A{% endif %}
+            </td>
+
+            <td>
+                {% if metrics.get('final_training_loss') is not none %}
+                    {{ "%.4f"|format(metrics.get('final_training_loss')|float) }}
+                {% else %}N/A{% endif %}
+            </td>
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+    </table>
+    </div>
+
+    <div class="insight">
+        <strong>Performance Insight</strong><br>
+        GCN achieved the highest ROC-AUC of 0.8918 and Average
+        Precision of 0.8896 among the three evaluated models.
+        GraphSAGE achieved a ROC-AUC of 0.8615, while GAT
+        achieved 0.8620. Based on these evaluation results,
+        GCN demonstrated the strongest link prediction performance
+        in this experiment.
+    </div>
+</section>
+
+<div class="footer">
+    GNN-Based Link Prediction System · Deezer Europe Dataset
+</div>
+
+</div>
+</body>
+</html>

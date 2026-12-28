@@ -1,0 +1,11 @@
+{
+    "model": "GCN",
+    "dataset": "Deezer Europe",
+    "seed": 42,
+    "epochs": 30,
+    "roc_auc": 0.8918244244084248,
+    "average_precision": 0.8895693073126306,
+    "test_positive_edges": 9275,
+    "test_negative_edges": 9275,
+    "final_training_loss": 0.4856342375278473
+}
